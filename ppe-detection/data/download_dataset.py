@@ -11,7 +11,7 @@ Usage:
         --api-key  <YOUR_ROBOFLOW_API_KEY>  \\
         --workspace roboflow-universe-projects \\
         --project   construction-site-safety  \\
-        --version   1
+        --version   30
 
 Find your API key at: https://app.roboflow.com/ → Settings → Roboflow API
 """
@@ -45,8 +45,8 @@ def parse_args() -> argparse.Namespace:
         help="Roboflow project slug (default: construction-site-safety)"
     )
     parser.add_argument(
-        "--version", type=int, default=1,
-        help="Dataset version number (default: 1)"
+        "--version", type=int, default=30,
+        help="Dataset version number (default: 30, the 25-class export; v1 has almost no vest labels)"
     )
     parser.add_argument(
         "--location", default=str(DEFAULT_DST),

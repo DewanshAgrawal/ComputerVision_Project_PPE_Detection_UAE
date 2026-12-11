@@ -5,7 +5,7 @@ Detecting hardhats and safety vests (and their absence) on construction sites, u
 1. **Baseline:** both models trained on the Roboflow Construction Site Safety dataset.
 2. **Data-centric:** the same models trained on a larger dataset, adding SHWD helmet and head images, PPE-free background images and a custom UAE weather augmentation pipeline. Evaluated on the same test split as Phase 1.
 
-> **Status:** being retrained. The first run had a label-mapping bug (see below), so earlier numbers have been removed. Results will be added after the rerun.
+> **Status:** Phase 1 (baseline) is retrained and reported below. Phase 2 (SHWD, background images, UAE augmentation) is being rerun after a label-mapping bug in the first version (see below).
 
 ## Classes
 
@@ -15,6 +15,30 @@ Detecting hardhats and safety vests (and their absence) on construction sites, u
 | 1 | NO-Hardhat | Bare head (violation) |
 | 2 | Safety Vest | Worker wearing a hi-vis vest |
 | 3 | NO-Safety Vest | Worker without a vest (violation) |
+
+## Phase 1 results
+
+Roboflow Construction Site Safety **v30**, remapped by name to 4 classes: 521 train, 114 validation and 82 test images. Both models were trained for 50 epochs at 640 px (seed 42) on one NVIDIA L4. Scores are on the held-out **test** split.
+
+| Model | mAP50 | mAP50-95 | Precision | Recall | Inference (ms/img, L4) |
+|---|---|---|---|---|---|
+| YOLOv8m | 0.633 | 0.388 | 0.805 | 0.588 | 5.9 |
+| RT-DETR-L | **0.680** | **0.412** | **0.845** | **0.602** | 15.5 |
+
+mAP50 by class:
+
+| Class | Test boxes | YOLOv8m | RT-DETR-L |
+|---|---|---|---|
+| Hardhat | 110 | 0.789 | 0.827 |
+| NO-Hardhat | 41 | 0.501 | 0.514 |
+| Safety Vest | 61 | 0.663 | 0.745 |
+| NO-Safety Vest | 90 | 0.580 | 0.634 |
+
+**Findings**
+
+- RT-DETR-L is more accurate on every class (+0.047 mAP50 overall), but YOLOv8m is about 2.6x faster. For real-time CCTV on edge hardware, YOLOv8m is the practical choice; for offline audit of recorded footage, RT-DETR-L.
+- Both models detect PPE that is present (hardhats, vests) much better than PPE that is missing. The violation classes have lower recall, which is the error that matters most on a site. Phase 2 targets this with SHWD bare-head images.
+- The training set is small (521 images), so these numbers are a baseline, not a ceiling.
 
 ## UAE augmentation pipeline
 
@@ -57,7 +81,7 @@ ppe-detection/
 
 ## Datasets
 
-- [Construction Site Safety](https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety), Roboflow Universe
+- [Construction Site Safety](https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety), Roboflow Universe, version 30 (CC BY 4.0). Version 1 has only 46 Safety Vest boxes in train, so use v30.
 - [Safety Helmet Wearing Dataset (SHWD)](https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset)
 
 ## Team
