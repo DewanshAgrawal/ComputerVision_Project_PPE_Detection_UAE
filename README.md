@@ -3,9 +3,9 @@
 Detecting hardhats and safety vests (and their absence) on construction sites, under the conditions Gulf cameras actually see: sandstorm haze, noon sun bleaching colours, heat shimmer and hard shadows. The study compares a CNN detector (YOLOv8m) with a transformer detector (RT-DETR-L) in two phases:
 
 1. **Baseline:** both models trained on the Roboflow Construction Site Safety dataset.
-2. **Data-centric:** the same models trained on a larger dataset, adding SHWD helmet and head images and a custom UAE weather augmentation pipeline. Evaluated on the same test split as Phase 1.
+2. **UAE conditions:** the same models trained on a larger dataset, adding SHWD helmet and head images and a custom UAE weather augmentation pipeline. Evaluated on the Phase 1 test split and on a UAE-condition copy of it (same images with glare, dust and bleaching applied).
 
-> **Status:** both phases retrained after fixing a label-mapping bug in the first version (see below). Results are on the same held-out test split.
+> **Status:** both phases retrained after fixing a label-mapping bug in the first version (see below). Under UAE conditions, Phase 2 RT-DETR-L scores 0.611 mAP50 against 0.551 for Phase 1.
 
 ## Classes
 
@@ -61,28 +61,43 @@ The "background" row shows missed objects. NO-Hardhat is missed most often (27% 
 
 ## Phase 2 results
 
-Training set: the 521 Phase 1 images, plus 1,000 SHWD images (helmets and bare heads only) and 1,000 UAE-weather augmented copies of the Roboflow images (2,521 in total). Validation and test splits are unchanged, so the numbers compare directly with Phase 1.
+Phase 2 asks one question: does training on UAE-style conditions keep the detector working when the camera sees glare, dust and bleached colours?
 
-| Model | Phase 1 mAP50 | Phase 2 mAP50 | Change |
-|---|---|---|---|
-| YOLOv8m | 0.633 | 0.597 | -0.036 |
-| RT-DETR-L | 0.680 | 0.656 | -0.024 |
+**Training set (2,521 images):** the 521 Phase 1 images, 1,000 UAE-augmented copies of them made by `src/augment.py` (sun glare and flare, harsh shadow, sandstorm haze, UV bleaching, blur, sensor noise, heat shimmer), and 1,000 SHWD images (helmets and bare heads). Validation and test images are the same as in Phase 1.
 
-mAP50 by class, Phase 1 → Phase 2:
+![Phase 2 training samples](ppe-detection/results/plots/phase2_training_samples.jpg)
+*Top: UAE-augmented training images. Bottom: SHWD images, which label only helmets and heads.*
+
+Both phases were scored on two versions of the same 82 test images:
+
+- **Clean:** the original Roboflow test split.
+- **UAE conditions:** every test image gets one harsh-sun effect (overexposure, shadow or flare) and one dust or bleach effect, plus random blur and a warm cast (fixed seed, labels unchanged).
+
+### Test mAP50
+
+| Model | Clean, Phase 1 | Clean, Phase 2 | UAE conditions, Phase 1 | UAE conditions, Phase 2 |
+|---|---|---|---|---|
+| YOLOv8m | 0.633 | 0.597 | 0.520 | **0.548** |
+| RT-DETR-L | **0.680** | 0.656 | 0.551 | **0.611** |
+
+mAP50 by class on the UAE-condition test images, Phase 1 → Phase 2:
 
 | Class | YOLOv8m | RT-DETR-L |
 |---|---|---|
-| Hardhat | 0.789 → **0.840** | 0.827 → **0.849** |
-| NO-Hardhat | 0.501 → 0.476 | 0.514 → 0.518 |
-| Safety Vest | 0.663 → 0.685 | 0.745 → 0.641 |
-| NO-Safety Vest | 0.580 → 0.386 | 0.634 → 0.615 |
+| Hardhat | 0.662 → **0.753** | 0.699 → **0.800** |
+| NO-Hardhat | 0.395 → **0.430** | 0.418 → **0.459** |
+| Safety Vest | 0.650 → **0.663** | 0.629 → **0.681** |
+| NO-Safety Vest | 0.371 → 0.347 | 0.457 → **0.504** |
+
+![UAE-condition test examples](ppe-detection/results/plots/uae_test_examples.jpg)
+*Each row: the original test image, the same image under UAE conditions, then Phase 1 and Phase 2 RT-DETR-L predictions on the UAE version (confidence ≥ 0.4). In the washed-out CCTV frame (bottom row) Phase 1 finds almost nothing, while Phase 2 still picks out the workers. Neither model finds the deck crew in the aircraft-carrier image (second row).*
 
 **What this shows**
 
-- SHWD did what it was meant to for helmets: Hardhat improved for both models.
-- Overall, Phase 2 made both models slightly **worse**, and the vest classes took the hit (YOLOv8m NO-Safety Vest fell by 0.19). SHWD labels only helmets and heads, so every vest and bare torso in its 1,000 images is unlabelled. The model learns to treat them as background, which suppresses vest detections.
-- Lesson: mixing in a partially labelled dataset helps the labelled classes and hurts the rest. A fix would be to pseudo-label vests in the SHWD images with the Phase 1 model, or to use only the SHWD crops around heads.
-- Phase 1 RT-DETR-L remains the best model (0.680 mAP50).
+- **The UAE augmentation works.** Under harsh conditions, Phase 1 RT-DETR-L drops from 0.680 to 0.551 mAP50. The Phase 2 model keeps 0.611, recovering about half of that loss, and improves on all four classes. YOLOv8m gains too (0.520 → 0.548).
+- **The cost is on clean images**, where Phase 2 is slightly worse (RT-DETR-L 0.680 → 0.656). Most of that comes from the vest classes. SHWD labels only helmets and heads, so the vests and torsos in its 1,000 images count as background and push vest scores down.
+- **The dataset limits the result.** Roboflow v30 has only 521 training images, and none were taken in the Gulf. A larger set of real UAE site footage with vest labels on every image would likely close the clean-image gap. The pseudo-labelling of SHWD vests with the Phase 1 model is the cheapest next step.
+- **Which model to use:** Phase 2 RT-DETR-L for outdoor cameras in UAE conditions. Phase 1 RT-DETR-L for clean, indoor footage.
 
 ## UAE augmentation pipeline
 
