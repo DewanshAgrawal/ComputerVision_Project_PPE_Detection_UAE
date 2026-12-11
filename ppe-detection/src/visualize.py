@@ -34,22 +34,14 @@ import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Class names and their corresponding BGR colours (for GT boxes)
-CLASS_NAMES = [
-    "Hardhat", "Mask", "NO-Hardhat", "NO-Mask",
-    "NO-Safety Vest", "Person", "Safety Cone", "Safety Vest",
-]
+# Class names and BGR colours, matching configs/ppe4_*.yaml (built by build_dataset.py)
+CLASS_NAMES = ["Hardhat", "NO-Hardhat", "Safety Vest", "NO-Safety Vest"]
 
-# Colours per class (BGR for OpenCV, converted to RGB for matplotlib)
 CLASS_COLORS_BGR = [
-    (0,   200, 0),    # Hardhat      — green
-    (200, 200, 0),    # Mask         — yellow
-    (0,   0,   255),  # NO-Hardhat   — red (violation)
-    (0,   50,  255),  # NO-Mask      — orange-red (violation)
+    (0,   200, 0),    # Hardhat        — green
+    (0,   0,   255),  # NO-Hardhat     — red (violation)
+    (0,   200, 130),  # Safety Vest    — teal
     (50,  0,   255),  # NO-Safety Vest — deep red (violation)
-    (200, 200, 200),  # Person       — light grey
-    (255, 130, 0),    # Safety Cone  — orange
-    (0,   200, 130),  # Safety Vest  — teal
 ]
 
 # Convert once to RGB fractions for matplotlib
