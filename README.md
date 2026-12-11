@@ -90,7 +90,7 @@ mAP50 by class on the UAE-condition test images, Phase 1 → Phase 2:
 | NO-Safety Vest | 0.371 → 0.347 | 0.457 → **0.504** |
 
 ![UAE-condition test examples](ppe-detection/results/plots/uae_test_examples.jpg)
-*Each row: the original test image, the same image under UAE conditions, then Phase 1 and Phase 2 RT-DETR-L predictions on the UAE version (confidence ≥ 0.4). In the washed-out CCTV frame (bottom row) Phase 1 finds almost nothing, while Phase 2 still picks out the workers. Neither model finds the deck crew in the aircraft-carrier image (second row).*
+*Each row: the original test image, the same image under UAE conditions, then Phase 1 and Phase 2 RT-DETR-L predictions on the UAE version (confidence ≥ 0.4). In the washed-out CCTV frame (bottom row) Phase 1 finds almost nothing, while Phase 2 still picks out the workers.*
 
 **What this shows**
 
