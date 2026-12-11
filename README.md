@@ -34,6 +34,25 @@ mAP50 by class:
 | Safety Vest | 61 | 0.663 | 0.745 |
 | NO-Safety Vest | 90 | 0.580 | 0.634 |
 
+**Example output (test split, unedited Ultralytics plots)**
+
+![Ground truth vs RT-DETR-L predictions on test images](ppe-detection/results/plots/test_predictions_rtdetr.jpg)
+
+Left: the hand-labelled boxes. Right: what RT-DETR-L predicts, with confidence scores. It finds most hardhats and vests, including small, distant workers. Its misses are visible too: the worker in camouflage (top middle) and two of the three people in the bottom left image are not flagged.
+
+<details>
+<summary>YOLOv8m predictions and confusion matrices</summary>
+
+![YOLOv8m predictions on test images](ppe-detection/results/plots/test_predictions_yolov8m.jpg)
+
+| RT-DETR-L | YOLOv8m |
+|---|---|
+| ![RT-DETR-L normalised confusion matrix](ppe-detection/results/plots/confusion_rtdetr.png) | ![YOLOv8m normalised confusion matrix](ppe-detection/results/plots/confusion_yolov8m.png) |
+
+The "background" row shows missed objects. NO-Hardhat is missed most often (27% for RT-DETR-L, 34% for YOLOv8m).
+
+</details>
+
 **Findings**
 
 - RT-DETR-L is more accurate on every class (+0.047 mAP50 overall), but YOLOv8m is about 2.6x faster. For real-time CCTV on edge hardware, YOLOv8m is the practical choice; for offline audit of recorded footage, RT-DETR-L.
