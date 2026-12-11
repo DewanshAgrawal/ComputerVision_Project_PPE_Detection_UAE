@@ -38,7 +38,7 @@ mAP50 by class:
 
 ![Ground truth vs RT-DETR-L predictions on test images](ppe-detection/results/plots/test_predictions_rtdetr.jpg)
 
-Left: the hand-labelled boxes. Right: what RT-DETR-L predicts, with confidence scores. It finds most hardhats and vests, including small, distant workers. Its misses are visible too: the worker in camouflage (top middle) and two of the three people in the bottom left image are not flagged.
+Left: the hand-labelled boxes. Right: what RT-DETR-L predicts, with confidence scores. It finds most hardhats and vests, including small, distant workers. Its misses are visible too: the worker in camouflage (top middle) and the worker with the shovel (bottom left) are not flagged.
 
 <details>
 <summary>YOLOv8m predictions and confusion matrices</summary>
