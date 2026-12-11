@@ -96,8 +96,8 @@ mAP50 by class on the UAE-condition test images, Phase 1 → Phase 2:
 
 - **The UAE augmentation works.** Under harsh conditions, Phase 1 RT-DETR-L drops from 0.680 to 0.551 mAP50. The Phase 2 model keeps 0.611, recovering about half of that loss, and improves on all four classes. YOLOv8m gains too (0.520 → 0.548).
 - **The cost is on clean images**, where Phase 2 is slightly worse (RT-DETR-L 0.680 → 0.656). Most of that comes from the vest classes. SHWD labels only helmets and heads, so the vests and torsos in its 1,000 images count as background and push vest scores down.
-- **The dataset limits the result.** Roboflow v30 has only 521 training images, and none were taken in the Gulf. A larger set of real UAE site footage with vest labels on every image would likely close the clean-image gap. The pseudo-labelling of SHWD vests with the Phase 1 model is the cheapest next step.
-- **Which model to use:** Phase 2 RT-DETR-L for outdoor cameras in UAE conditions. Phase 1 RT-DETR-L for clean, indoor footage.
+- **The dataset limits the result.** Roboflow v30 has only 521 training images, and none were taken in the Gulf. A larger set of real UAE site footage with vest labels on every image would likely close the clean-image gap. The cheapest next step is to label the vests in the SHWD images using the Phase 1 model.
+- **Which model to use:** Phase 2 RT-DETR-L for outdoor cameras in UAE conditions. Phase 1 RT-DETR-L for clean, well-lit footage.
 
 ## UAE augmentation pipeline
 
